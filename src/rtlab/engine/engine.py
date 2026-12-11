@@ -113,10 +113,17 @@ class Engine:
                 await self._task
 
     async def shutdown(self) -> None:
+        """Cancel any running turn (at whatever stage it is, including before
+        the LLM has started), silence output, and go back to LISTENING."""
         if self._task and not self._task.done():
             self._task.cancel()
-            with contextlib.suppress(asyncio.CancelledError):
+            with contextlib.suppress(asyncio.CancelledError, Exception):
                 await self._task
+            if self._turn is not None:
+                self._turn.trace.cancelled = True
+            await self.sink.stop()
+        if self.state in (State.THINKING, State.SPEAKING):
+            self._set(State.LISTENING)
 
     # --------------------------------------------------------------- barge-in
     async def _barge_in(self) -> None:

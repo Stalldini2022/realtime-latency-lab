@@ -35,16 +35,24 @@ class FakeLLM:
     reply: str = "Sure, I can help with that. Here is a short answer for you."
     first_token_delay_s: float = 0.08
     per_token_delay_s: float = 0.01
+    # Tests: after yielding ``hold_after`` tokens, block until cancelled. This
+    # makes "the model is still generating" deterministic instead of relying on
+    # sleep timing (Windows timers tick every ~15 ms). None = never hold.
+    hold_after: int | None = None
     started: int = 0
     cancelled: int = 0
 
     async def stream(self, messages: list[dict]) -> AsyncIterator[str]:
         self.started += 1
         try:
+            if self.hold_after == 0:
+                await asyncio.Event().wait()
             await asyncio.sleep(self.first_token_delay_s)
             words = self.reply.split(" ")
             for i, w in enumerate(words):
                 yield w if i == 0 else " " + w
+                if self.hold_after is not None and i + 1 >= self.hold_after:
+                    await asyncio.Event().wait()
                 await asyncio.sleep(self.per_token_delay_s)
         except asyncio.CancelledError:
             self.cancelled += 1

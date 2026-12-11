@@ -1,7 +1,10 @@
 """State machine tests: turn-taking, barge-in, cancellation.
 
 Uses fake stages, so no models or audio devices are needed. Tests assert on
-ordering and state, not on wall-clock numbers, so they are stable in CI.
+ordering and state, not on wall-clock numbers. They never rely on a sleep
+being "long enough": they wait for a condition (with a generous timeout), and
+FakeLLM.hold_after keeps generation in flight deterministically. That matters
+on Windows, where asyncio sleeps round up to ~15 ms timer ticks.
 """
 
 import asyncio
@@ -33,11 +36,15 @@ def run(coro):
     return asyncio.run(coro)
 
 
-async def wait_for_state(eng, state, timeout=2.0):
+async def wait_until(pred, timeout=10.0):
     async def _w():
-        while eng.state != state:
+        while not pred():
             await asyncio.sleep(0.001)
     await asyncio.wait_for(_w(), timeout)
+
+
+async def wait_for_state(eng, state, timeout=10.0):
+    await wait_until(lambda: eng.state == state, timeout)
 
 
 # ---------------------------------------------------------------- turn taking
@@ -122,8 +129,7 @@ def test_v2_speaks_first_clause_early():
 # ------------------------------------------------------------------ barge-in
 def test_barge_in_while_speaking_cancels_and_silences():
     async def go():
-        long_reply = "Hello there, friend. " + " ".join(["word"] * 300) + "."
-        eng, _, llm, tts, sink, tracer = make(reply=long_reply)
+        eng, _, llm, tts, sink, tracer = make(reply="Hello there, friend. And more words follow.", hold_after=4)
         await eng.on_speech_start()
         trace = await eng.on_turn_end(clip())
         await wait_for_state(eng, State.SPEAKING)
@@ -142,11 +148,10 @@ def test_barge_in_while_speaking_cancels_and_silences():
 
 def test_barge_in_while_thinking_cancels_before_any_audio():
     async def go():
-        eng, _, llm, tts, sink, _ = make()
-        llm.first_token_delay_s = 1.0  # stuck "thinking"
+        eng, _, llm, tts, sink, _ = make(hold_after=0)  # stuck before the first token
         await eng.on_speech_start()
         trace = await eng.on_turn_end(clip())
-        await asyncio.sleep(0.02)
+        await wait_until(lambda: llm.started == 1)
         assert eng.state == State.THINKING
         await eng.on_speech_start()
         return eng, llm, sink, trace
@@ -160,16 +165,13 @@ def test_barge_in_while_thinking_cancels_before_any_audio():
 
 def test_after_barge_in_next_turn_works_and_history_has_only_heard_text():
     async def go():
-        reply = "First sentence here. " + " ".join(["more"] * 300) + "."
-        eng, _, llm, tts, sink, tracer = make(reply=reply)
+        eng, _, llm, tts, sink, tracer = make(reply="First sentence here. more more more more.", hold_after=4)
         await eng.on_speech_start()
         await eng.on_turn_end(clip("tell me something"))
-        # wait until the first phrase has been fully spoken
-        while not tts.phrases or len(sink.played) < tts.chunks_per_phrase:
-            await asyncio.sleep(0.001)
-        await asyncio.sleep(0.005)
+        # wait until the first phrase has been fully spoken (LLM is held after it)
+        await wait_until(lambda: eng._turn is not None and len(eng._turn.spoken_phrases) == 1)
         await eng.on_speech_start()
-        llm.reply = "Okay, stopping."
+        llm.reply, llm.hold_after = "Okay, stopping.", None
         trace2 = await eng.on_turn_end(clip("stop please"))
         await eng.wait_turn()
         return eng, tracer, trace2
@@ -185,17 +187,19 @@ def test_after_barge_in_next_turn_works_and_history_has_only_heard_text():
 
 def test_new_turn_end_without_speech_start_acts_as_barge_in():
     async def go():
-        eng, _, llm, _, sink, tracer = make(reply=" ".join(["x"] * 300) + ".")
+        eng, _, llm, _, sink, tracer = make(reply="First part is here. Then more.", hold_after=5)
         await eng.on_turn_end(clip("a"))
         await wait_for_state(eng, State.SPEAKING)
+        llm.reply, llm.hold_after = "Short answer.", None
         await eng.on_turn_end(clip("b"))
-        llm.reply = "short."
-        await eng.shutdown()
-        return tracer, sink
+        await eng.wait_turn()
+        return eng, tracer, sink, llm
 
-    tracer, sink = run(go())
-    assert tracer.turns[0].cancelled
+    eng, tracer, sink, llm = run(go())
+    assert tracer.turns[0].cancelled and not tracer.turns[1].cancelled
     assert sink.stops == 1
+    assert llm.cancelled == 1
+    assert eng.state == State.LISTENING
 
 
 # --------------------------------------------------------------- failures
@@ -220,14 +224,32 @@ def test_stage_error_returns_to_listening_and_is_recorded():
 
 def test_shutdown_cancels_running_turn():
     async def go():
-        eng, _, llm, *_ = make()
-        llm.first_token_delay_s = 1.0
-        await eng.on_turn_end(clip())
-        await asyncio.sleep(0.01)
+        eng, _, llm, *_ = make(hold_after=0)
+        trace = await eng.on_turn_end(clip())
+        await wait_until(lambda: llm.started == 1)
         await eng.shutdown()
-        return llm
+        return eng, llm, trace
 
-    assert run(go()).cancelled == 1
+    eng, llm, trace = run(go())
+    assert llm.cancelled == 1
+    assert trace.cancelled and eng.state == State.LISTENING
+
+
+def test_shutdown_during_stt_before_llm_starts():
+    """Regression for the Windows report: shutting down while STT is still
+    running must cancel cleanly even though the LLM never started."""
+    async def go():
+        eng, stt, llm, _, sink, _ = make()
+        stt.delay_s = 30.0
+        trace = await eng.on_turn_end(clip())
+        await wait_until(lambda: stt.calls == 1)
+        await eng.shutdown()
+        return eng, llm, sink, trace
+
+    eng, llm, sink, trace = run(go())
+    assert llm.started == 0 and llm.cancelled == 0
+    assert trace.cancelled and tr.STT_FINAL not in trace.marks_ns
+    assert sink.played == [] and eng.state == State.LISTENING
 
 
 def test_invalid_transition_raises():
