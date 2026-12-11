@@ -102,6 +102,10 @@ class Engine:
         self._task = asyncio.create_task(self._run_turn(clip, self._turn), name=f"turn-{trace.turn_id}")
         return trace
 
+    @property
+    def current_task(self) -> asyncio.Task | None:
+        return self._task
+
     async def wait_turn(self) -> None:
         """Wait for the current turn's pipeline to finish (or be cancelled)."""
         if self._task is not None:

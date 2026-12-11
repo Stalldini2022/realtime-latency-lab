@@ -1,0 +1,22 @@
+# Test set v1: one line per clip, "id | text". Read each line naturally.
+# Short, everyday conversational turns, a mix of questions and statements.
+c01 | Hey, what's a good way to start my morning?
+c02 | Can you tell me a fun fact about octopuses?
+c03 | How long should I boil an egg if I want it soft?
+c04 | What's the difference between weather and climate?
+c05 | I'm feeling a little stressed today. Any quick tips?
+c06 | Give me a name idea for a small gray cat.
+c07 | How do you say thank you in Spanish?
+c08 | What's a simple dinner I can make in twenty minutes?
+c09 | Can you explain what a budget is in one sentence?
+c10 | Recommend a board game for four people.
+c11 | Why is the sky blue?
+c12 | What should I pack for a weekend camping trip?
+c13 | Tell me a short joke.
+c14 | How many minutes are in a day?
+c15 | What's a good stretch for a sore back?
+c16 | Help me think of a birthday gift for my brother.
+c17 | What does a project manager actually do?
+c18 | Is it better to walk or run for exercise?
+c19 | Summarize the plot of a fairy tale you like.
+c20 | Okay, thanks, that's all for now.

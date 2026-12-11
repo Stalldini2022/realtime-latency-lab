@@ -108,6 +108,24 @@ CI runs the tests on every push. Once real results are committed
 CI machines don't run the models: benchmarks run on the laptop or a pod and
 their summaries are committed, which keeps CI free and the numbers traceable.
 
+## Benchmark procedure (`rtlab bench`)
+
+1. Load `testset/manifest.json` and verify every clip's SHA-256.
+2. Run Silero VAD over each clip once to find where the turn ends; the audio
+   up to that point is the user's turn. The hangover (silence needed to end a
+   turn) is recorded as its own number, since it happens before TTFO starts.
+3. Load models, then run `--warmup` turns that are not recorded.
+4. For each of `--runs` runs, play every clip as a fresh one-turn conversation
+   through the engine with real STT, LLM and TTS. Output playback is simulated
+   in real time so later phrases are generated while earlier ones play.
+5. Write one JSONL per run plus `summary.json` (stats, WER, TTS real-time
+   factor, model and machine settings, test-set version and manifest hash,
+   command and git commit).
+
+LLM settings for comparability: temperature 0, fixed seed, `max_tokens` 150,
+prompt caching off until v4. llama-server's own timing block is stored per
+turn so prefill and decode time can be split out later.
+
 ## Latency budget *(planned, M3)*
 
 Target vs. actual per stage, filled from real runs only.

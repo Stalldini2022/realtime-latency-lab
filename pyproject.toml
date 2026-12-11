@@ -12,9 +12,9 @@ license = { text = "MIT" }
 dependencies = []  # the engine, tracing, stats and gate are pure standard library
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "numpy", "httpx", "jiwer", "soundfile"]
 # Added in milestone 2 (real local stages). Versions get pinned when we first run them.
-local = ["silero-vad", "faster-whisper", "kokoro", "soundfile", "sounddevice", "jiwer", "httpx"]
+local = ["kokoro", "silero-vad", "faster-whisper", "soundfile", "sounddevice", "jiwer", "httpx", "numpy"]
 
 [project.scripts]
 rtlab = "rtlab.cli:main"

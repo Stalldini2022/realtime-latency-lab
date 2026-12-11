@@ -25,7 +25,9 @@ displaying a company's brand or putting a company's name in our project.
 - **espeak-ng** (optional out-of-vocabulary fallback for Kokoro/misaki) is
   **GPL-3.0-or-later** (checked 2026-12-11, [Debian copyright file](https://metadata.ftp-master.debian.org/changelogs/main/e/espeak-ng/stable_copyright)).
   We run misaki with `fallback=None` by default so the default pipeline is
-  permissive-only. If quality on rare words needs it, it becomes an opt-in
+  permissive-only. Note: installing `kokoro` also installs `espeakng-loader`,
+  which bundles the espeak-ng library; it is present on disk but not called
+  unless `--espeak-fallback` is passed. This repo does not redistribute it. If quality on rare words needs it, it becomes an opt-in
   extra, documented as GPL.
 - **Llama 3.x** models: the community license requires prominently displaying
   "Built with Llama" and naming derived models starting with "Llama"

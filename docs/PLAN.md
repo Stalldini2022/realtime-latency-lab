@@ -11,7 +11,7 @@ when they come from a real run with its command recorded.
 | # | Weekend | Where | Staircase step | Done when |
 |---|---------|-------|----------------|-----------|
 | 1 | Measurement backbone | Laptop | none (fake stages) | Tracer, asyncio engine with barge-in, p50/p95/p99 stats, regression gate, state-machine tests, CI all work. **Status: built.** |
-| 2 | Real local pipeline + test set | Laptop | **v0** naive sequential | Versioned test clips (manifest with SHA-256 + reference transcripts). Silero VAD, faster-whisper (CPU int8), llama.cpp server (Vulkan) with a small instruct model, Kokoro TTS. WER per clip. v0 measured with 5 repeats. |
+| 2 | Real local pipeline + test set | Laptop | **v0** naive sequential | Versioned test clips (manifest with SHA-256 + reference transcripts). Silero VAD, faster-whisper (CPU int8), llama.cpp server (Vulkan) with a small instruct model, Kokoro TTS. WER per clip. v0 measured with 5 repeats. **Status: code built; run steps in [WEEKEND_RUN.md](WEEKEND_RUN.md).** |
 | 3 | Streaming + first clause | Laptop | **v1**, **v2** | Before/after charts (waterfall + staircase PNGs). First real baseline committed and the CI gate pointed at it. Scripted barge-in clips measure interruption reaction time. |
 | 4 | Quality guardrails + quantization | Laptop | **v3** | LLM-as-judge (ported from llm-cost-optimizer) on a fixed prompt set; Q4_K_M / Q5_K_M / Q8_0 / F16 compared on speed and judged quality. |
 | 5 | First GPU weekend | RTX 4090 pod | **v4**, **v5** | Prefix caching for the system prompt; quick acknowledgment while the full answer generates (with judge check that it doesn't hurt quality). GPU memory recorded. First cost per conversation-minute. |
