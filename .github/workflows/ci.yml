@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[dev]"
+      - run: pytest
+
+  latency-gate:
+    # Benchmarks run on the laptop or a rented GPU; their summaries are committed.
+    # CI only compares them, so it needs no GPU and runs for free.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - name: Gate every config that has both a baseline and a latest run
+        shell: bash
+        run: |
+          shopt -s nullglob
+          status=0; checked=0
+          for base in results/baselines/*/summary.json; do
+            name=$(basename "$(dirname "$base")")
+            cand="results/latest/$name/summary.json"
+            [ -f "$cand" ] || { echo "skip $name: no latest run"; continue; }
+            echo "== $name"; checked=$((checked+1))
+            rtlab gate --baseline "$base" --candidate "$cand" || status=1
+          done
+          [ "$checked" -gt 0 ] || echo "No committed real results yet; gate has nothing to check."
+          exit $status

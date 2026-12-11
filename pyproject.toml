@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "realtime-latency-lab"
+version = "0.1.0"
+description = "Instrument, profile and optimize a real-time voice conversation pipeline, with reproducible latency measurements."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []  # the engine, tracing, stats and gate are pure standard library
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Added in milestone 2 (real local stages). Versions get pinned when we first run them.
+local = ["silero-vad", "faster-whisper", "kokoro", "soundfile", "sounddevice", "jiwer", "httpx"]
+
+[project.scripts]
+rtlab = "rtlab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
