@@ -1,0 +1,146 @@
+{
+  "version": "v1",
+  "sample_rate": 16000,
+  "clips": [
+    {
+      "id": "c01",
+      "file": "clips/c01.wav",
+      "sha256": "1285f624a0830bab1e8c9465b6231ced4890bf1409426003a2319320bdeb5794",
+      "duration_s": 6.006,
+      "text": "Hey, what's a good way to start my morning?"
+    },
+    {
+      "id": "c02",
+      "file": "clips/c02.wav",
+      "sha256": "3f7c84ad9fe532de6e568a7b92016bf529bd412be013d5d875d0f83ece8c3d55",
+      "duration_s": 5.772,
+      "text": "Can you tell me a fun fact about octopuses?"
+    },
+    {
+      "id": "c03",
+      "file": "clips/c03.wav",
+      "sha256": "4979743913ffb03c2f3e0bc9ab91c2c9fc8f42c35b7731d7e02d8702cca6306d",
+      "duration_s": 4.576,
+      "text": "How long should I boil an egg if I want it soft?"
+    },
+    {
+      "id": "c04",
+      "file": "clips/c04.wav",
+      "sha256": "4cc1193e69f04d79e7c11908c1ce2cdaa697fa8cd63c64d35578929c249d0b0e",
+      "duration_s": 4.654,
+      "text": "What's the difference between weather and climate?"
+    },
+    {
+      "id": "c05",
+      "file": "clips/c05.wav",
+      "sha256": "90e17aeec294ad212e6810ad665a86fb2fd023c6df86548c8b38a42678fa8073",
+      "duration_s": 4.498,
+      "text": "I'm feeling a little stressed today. Any quick tips?"
+    },
+    {
+      "id": "c06",
+      "file": "clips/c06.wav",
+      "sha256": "d16de773eabeca7021107ba5fb2b6668085cd91243a9c9bd5d00361670fe461b",
+      "duration_s": 4.758,
+      "text": "Give me a name idea for a small gray cat."
+    },
+    {
+      "id": "c07",
+      "file": "clips/c07.wav",
+      "sha256": "56ac42d817b040dab0dbaa41c1fcd320c2ccd455ea26c56307df7888ec669805",
+      "duration_s": 4.186,
+      "text": "How do you say thank you in Spanish?"
+    },
+    {
+      "id": "c08",
+      "file": "clips/c08.wav",
+      "sha256": "b79e432d2dd70816bc4ce9581aabb0b6ed6e33985b4b5feb748878a108270950",
+      "duration_s": 5.278,
+      "text": "What's a simple dinner I can make in twenty minutes?"
+    },
+    {
+      "id": "c09",
+      "file": "clips/c09.wav",
+      "sha256": "222ad743d943418347f3cce9e95c1c04935ca07e85b0f2b5090cb0d8e1f104d9",
+      "duration_s": 4.81,
+      "text": "Can you explain what a budget is in one sentence?"
+    },
+    {
+      "id": "c10",
+      "file": "clips/c10.wav",
+      "sha256": "dc372ac52c89fc5040636454ad007db65cabba408d09d1b88bf150ae482e5129",
+      "duration_s": 4.654,
+      "text": "Recommend a board game for four people."
+    },
+    {
+      "id": "c11",
+      "file": "clips/c11.wav",
+      "sha256": "bba74abdaa8b9dc546ad08ac2a3933abfa33ffb82f1118264c1573eef9413fb4",
+      "duration_s": 3.328,
+      "text": "Why is the sky blue?"
+    },
+    {
+      "id": "c12",
+      "file": "clips/c12.wav",
+      "sha256": "3406a7d763100990886ecf29999f38b23b95ee20a47700673bb202adbc801696",
+      "duration_s": 4.342,
+      "text": "What should I pack for a weekend camping trip?"
+    },
+    {
+      "id": "c13",
+      "file": "clips/c13.wav",
+      "sha256": "a330128132270a8cbc71e3ad8c274d2feb230807279bcc79838bff0cb485a8fc",
+      "duration_s": 3.38,
+      "text": "Tell me a short joke."
+    },
+    {
+      "id": "c14",
+      "file": "clips/c14.wav",
+      "sha256": "b8565d8b1b7a540f94d9abaaa2f396f518d8e33be63f4d67027512c537d1d67b",
+      "duration_s": 3.562,
+      "text": "How many minutes are in a day?"
+    },
+    {
+      "id": "c15",
+      "file": "clips/c15.wav",
+      "sha256": "e272b060751b9e5d3b0383d132bea3f9e558ac4b3b22b2792fed94f4eba24333",
+      "duration_s": 4.03,
+      "text": "What's a good stretch for a sore back?"
+    },
+    {
+      "id": "c16",
+      "file": "clips/c16.wav",
+      "sha256": "8bdeb678f12109434d7d688a88d4e3731bd177e9a1a94a409abb95cac9a28892",
+      "duration_s": 4.082,
+      "text": "Help me think of a birthday gift for my brother."
+    },
+    {
+      "id": "c17",
+      "file": "clips/c17.wav",
+      "sha256": "cb3a0222009dbff4a65d1134d00cd193c6c6c03b5512cfd5d5dd72ee33a563d2",
+      "duration_s": 4.758,
+      "text": "What does a project manager actually do?"
+    },
+    {
+      "id": "c18",
+      "file": "clips/c18.wav",
+      "sha256": "bcf0f455fe09d182140d6c5b43886ba59cb516e3a98114b5860bd8befb3a7032",
+      "duration_s": 5.044,
+      "text": "Is it better to walk or run for exercise?"
+    },
+    {
+      "id": "c19",
+      "file": "clips/c19.wav",
+      "sha256": "be02cc059b1db43e178971e8949c121648d734d803cf702bb016cc26a4403aff",
+      "duration_s": 4.836,
+      "text": "Summarize the plot of a fairy tale you like."
+    },
+    {
+      "id": "c20",
+      "file": "clips/c20.wav",
+      "sha256": "a19f375a25210e915c1a7cedde3b8563ad258ff2f1c62033f67fd14499549812",
+      "duration_s": 3.562,
+      "text": "Okay, thanks, that's all for now."
+    }
+  ]
+}
