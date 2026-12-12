@@ -16,6 +16,8 @@ dev = ["pytest>=8", "numpy", "httpx", "jiwer", "soundfile"]
 # Added in milestone 2 (real local stages). Versions get pinned when we first run them.
 local = ["kokoro", "silero-vad", "faster-whisper", "soundfile", "sounddevice", "jiwer", "httpx", "numpy"]
 
+charts = ["matplotlib"]
+
 [project.scripts]
 rtlab = "rtlab.cli:main"
 

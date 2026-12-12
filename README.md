@@ -15,16 +15,33 @@ the moment the user stops speaking to the first audible response.
 
 ## Results
 
-**No results yet.** This section will only contain numbers from real runs.
-Each number will link to the `summary.json` that produced it, which records
-the exact command, git commit, hardware and timestamp, so anyone can rerun it.
+All numbers below come from real runs. Each one links to the `summary.json`
+that produced it, which records the exact command, git commit, hardware and
+timestamp.
 
-Planned headline views (filled in as milestones land):
+### Laptop, steps v0 to v2 (test set v1: 20 clips, 5 runs per step)
 
-- **Latency waterfall:** where each millisecond of TTFO goes, per stage.
-- **Optimization staircase:** p95 TTFO for each step v0 → v7, with what each
-  step cost in quality, memory and dollars.
-- **Cost per conversation-minute** on each GPU at each load level.
+All stages run on one laptop: an AMD Ryzen AI Max+ 388 with 32 GB of memory,
+Windows 11. The LLM (Qwen3-4B-Instruct-2507 Q4_K_M) runs on llama.cpp with the
+Vulkan backend on the integrated GPU. faster-whisper `base.en` (int8) and
+Kokoro-82M run on the CPU.
+
+| Step | TTFO p50 | TTFO p95 | Source |
+|------|----------|----------|--------|
+| v0 sequential | 11.1 s | 17.8 s | [summary](results/latest/laptop-v0/summary.json) |
+| v1 streaming, TTS per sentence | 2.8 s | 9.0 s | [summary](results/latest/laptop-v1/summary.json) |
+| v2 TTS starts on first clause | 2.3 s | 4.4 s | [summary](results/latest/laptop-v2/summary.json) |
+
+![TTFO by step](docs/img/staircase.png)
+![Median time per stage](docs/img/stages.png)
+
+The laptop is still far from the 500 ms target. The biggest single stage is
+the time from the LLM's first token to the first TTS audio. The next
+milestone splits that stage and works on it: see
+[docs/WEEKEND_2.md](docs/WEEKEND_2.md).
+
+Reproduce: `rtlab bench --config v2 --runs 5 --out results/latest/laptop-v2`
+(full setup in [docs/WEEKEND_RUN.md](docs/WEEKEND_RUN.md)).
 
 ---
 
@@ -153,9 +170,9 @@ Running with real models on one or two laptops is described in
 | Milestone | Status |
 |-----------|--------|
 | 1. Measurement backbone: tracing, asyncio engine with barge-in, stats, regression gate, state-machine tests, CI | done |
-| 2. Real local pipeline and versioned test set (v0) | in progress |
-| 3. Streaming and first-clause TTS (v1, v2), first real baseline | planned |
-| 4. Quality guardrails and quantization (v3) | planned |
+| 2. Real local pipeline and versioned test set (v0), plus v1 and v2 on the laptop | done |
+| 3. Split and shrink the biggest stage on the laptop (v2a, v2b, threads, STT size, prompt-cache preview), charts | in progress |
+| 4. Quality guardrails (LLM judge), quantization (v3), shorter spoken answers, barge-in clips | planned |
 | 5. GPU: prefix caching and early response (v4, v5) | planned |
 | 6. Serving frameworks and concurrency (v6, v7) | planned |
 | 7. Web waterfall viewer, optional talking face | planned |
@@ -212,7 +229,7 @@ listed in `.env.example`.
 
 ## Known limits
 
-- No real model has been benchmarked yet; results appear only after real runs.
+- Laptop results so far cover a single machine and one test set of 20 clips recorded by one speaker.
 - Laptop results (AMD integrated GPU via Vulkan, CPU speech models) are not
   comparable to data-center GPU results and are reported separately.
 - See [docs/DESIGN.md](docs/DESIGN.md) for what each metric does and does not

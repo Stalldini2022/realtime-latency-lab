@@ -139,7 +139,7 @@ def cmd_gate(args: argparse.Namespace, argv: list[str]) -> int:
 
 
 def _add_stage_args(a: argparse.ArgumentParser) -> None:
-    a.add_argument("--config", choices=sorted(STAIRCASE), default="v0")
+    a.add_argument("--config", choices=list(STAIRCASE), default="v0")
     a.add_argument("--llm-url", default="http://127.0.0.1:8080", help="llama-server address")
     a.add_argument("--llm-label", default="Qwen3-4B-Instruct-2507-Q4_K_M", help="model file you started llama-server with (recorded in results)")
     a.add_argument("--max-tokens", type=int, default=150)
@@ -147,6 +147,8 @@ def _add_stage_args(a: argparse.ArgumentParser) -> None:
     a.add_argument("--stt-model", default="base.en")
     a.add_argument("--stt-device", default="cpu")
     a.add_argument("--stt-compute", default="int8")
+    a.add_argument("--stt-threads", type=int, default=0, help="CPU threads for STT (0 = library default)")
+    a.add_argument("--tts-threads", type=int, default=0, help="CPU threads for Kokoro/PyTorch (0 = library default)")
     a.add_argument("--voice", default="af_heart")
     a.add_argument("--espeak-fallback", action="store_true", help="opt in to the GPL espeak-ng fallback for unknown words")
     a.add_argument("--vad-threshold", type=float, default=0.5)
@@ -198,6 +200,14 @@ def cmd_devices(args: argparse.Namespace, argv: list[str]) -> int:
     return 0
 
 
+def cmd_chart(args: argparse.Namespace, argv: list[str]) -> int:
+    from .charts import make_charts
+
+    for path in make_charts(args.folders, args.out, args.title, command="rtlab " + " ".join(argv)):
+        print(f"wrote {path}")
+    return 0
+
+
 def cmd_record(args: argparse.Namespace, argv: list[str]) -> int:
     from .testset import record_interactive
 
@@ -220,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     d = sub.add_parser("dryrun", help="run the engine with fake stages (synthetic timings)")
-    d.add_argument("--config", choices=sorted(STAIRCASE), default="v1")
+    d.add_argument("--config", choices=list(STAIRCASE), default="v1")
     d.add_argument("--runs", type=int, default=5)
     d.add_argument("--seed", type=int, default=0)
     d.add_argument("--out")
@@ -247,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--warmup", type=int, default=2)
     b.add_argument("--pace", type=float, default=1.0, help="simulated playback speed; 1 = real time, 0 = don't wait")
     b.add_argument("--out", required=True, help="e.g. results/latest/laptop-v0")
+    b.add_argument("--conversation", action="store_true",
+                   help="play all clips as one growing conversation (history kept) instead of one-turn conversations; used to measure prompt caching")
 
     t = sub.add_parser("talk", help="live conversation: microphone + headphones")
     _add_stage_args(t)
@@ -255,6 +267,11 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--input-device", help="index or part of the name (see `rtlab devices`)")
 
     sub.add_parser("devices", help="list audio devices and which ones `talk` would use")
+
+    ch = sub.add_parser("chart", help="staircase and stage charts (PNG) from result folders")
+    ch.add_argument("folders", nargs="+", help="result folders containing summary.json, in staircase order")
+    ch.add_argument("--out", default="docs/img")
+    ch.add_argument("--title", default="laptop")
 
     rec = sub.add_parser("record", help="record test clips from the microphone")
     rec.add_argument("--prompts", default="testset/prompts_v1.txt")
@@ -284,7 +301,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _dispatch(args: argparse.Namespace, argv: list[str]) -> int:
     return {"dryrun": cmd_dryrun, "report": cmd_report, "gate": cmd_gate, "bench": cmd_bench, "talk": cmd_talk,
-          "record": cmd_record, "manifest": cmd_manifest, "devices": cmd_devices}[args.cmd](args, argv)
+          "record": cmd_record, "manifest": cmd_manifest, "devices": cmd_devices, "chart": cmd_chart}[args.cmd](args, argv)
 
 
 if __name__ == "__main__":

@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 
 from .. import tracing as tr
 from ..chunking import Policy, phrases
+from ..speakable import speakable
 from ..stages.base import LLM, STT, TTS, AudioChunk, AudioClip, OutputSink
 from .states import State, check_transition
 
@@ -42,6 +43,8 @@ class EngineConfig:
     chunk_policy: Policy = "sentence"
     stream_tts: bool = True  # play each TTS chunk as it arrives vs. after the whole phrase
     min_phrase_chars: int = 12
+    max_first_words: int | None = None  # v2b: cap the first phrase's length
+    speakable: bool = False  # v2a: strip markdown/emoji before TTS
     system_prompt: str = "You are a helpful voice assistant. Answer briefly and conversationally."
     max_history_turns: int = 8
     label: str = "custom"
@@ -204,7 +207,12 @@ class Engine:
             trace.mark(tr.LLM_DONE)
 
         try:
-            async for phrase in phrases(tokens(), self.config.chunk_policy, self.config.min_phrase_chars):
+            async for phrase in phrases(tokens(), self.config.chunk_policy, self.config.min_phrase_chars, self.config.max_first_words):
+                if self.config.speakable:
+                    phrase = speakable(phrase)
+                    if not phrase:
+                        continue
+                trace.mark(tr.LLM_FIRST_PHRASE)
                 await queue.put(phrase)
             await queue.put(_DONE)
         except asyncio.CancelledError:

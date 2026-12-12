@@ -110,8 +110,13 @@ class KokoroTTS:
 
     SAMPLE_RATE = 24000
 
-    def __init__(self, voice: str = "af_heart", lang_code: str = "a", speed: float = 1.0, chunk_ms: int = 100, espeak_fallback: bool = False, device: str = "cpu"):
+    def __init__(self, voice: str = "af_heart", lang_code: str = "a", speed: float = 1.0, chunk_ms: int = 100, espeak_fallback: bool = False, device: str = "cpu", threads: int = 0):
+        import torch
         from kokoro import KPipeline
+
+        if threads > 0:
+            torch.set_num_threads(threads)  # leave CPU cores for STT and llama-server
+        self.threads = torch.get_num_threads()
 
         self.voice, self.speed, self.chunk_ms = voice, speed, chunk_ms
         self.pipeline = KPipeline(lang_code=lang_code, device=device)

@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import platform
 import time
 from pathlib import Path
@@ -36,19 +37,20 @@ def build_stages(args):
     from .stages.real import FasterWhisperSTT, KokoroTTS, LlamaServerLLM
 
     t0 = time.perf_counter()
-    stt = FasterWhisperSTT(model=args.stt_model, device=args.stt_device, compute_type=args.stt_compute)
+    stt = FasterWhisperSTT(model=args.stt_model, device=args.stt_device, compute_type=args.stt_compute, cpu_threads=args.stt_threads)
     llm = LlamaServerLLM(base_url=args.llm_url, max_tokens=args.max_tokens, cache_prompt=args.cache_prompt)
-    tts = KokoroTTS(voice=args.voice, espeak_fallback=args.espeak_fallback)
+    tts = KokoroTTS(voice=args.voice, espeak_fallback=args.espeak_fallback, threads=args.tts_threads)
     log.info("models loaded in %.1f s", time.perf_counter() - t0)
     return stt, llm, tts
 
 
 def stage_meta(args) -> dict:
     return {
-        "stt": {"engine": "faster-whisper", "model": args.stt_model, "device": args.stt_device, "compute_type": args.stt_compute},
+        "stt": {"engine": "faster-whisper", "model": args.stt_model, "device": args.stt_device, "compute_type": args.stt_compute, "cpu_threads": args.stt_threads},
         "llm": {"engine": "llama-server", "url": args.llm_url, "max_tokens": args.max_tokens, "temperature": 0.0, "cache_prompt": args.cache_prompt, "model_label": args.llm_label},
-        "tts": {"engine": "kokoro", "voice": args.voice, "espeak_fallback": args.espeak_fallback},
+        "tts": {"engine": "kokoro", "voice": args.voice, "espeak_fallback": args.espeak_fallback, "threads_requested": args.tts_threads},
         "vad": {"engine": "silero-vad", "threshold": args.vad_threshold, "hangover_ms": args.hangover_ms},
+        "env": {k: os.environ.get(k) for k in ("OMP_NUM_THREADS", "OMP_WAIT_POLICY", "MKL_NUM_THREADS") if os.environ.get(k)},
         "machine": {"platform": platform.platform(), "processor": platform.processor(), "label": args.machine_label},
     }
 
@@ -97,12 +99,15 @@ async def run_bench(args) -> tuple[list[Path], dict]:
         tracer = tr.Tracer(run_id=f"{args.config}-r{r:02d}")
         sink = RecordingSink(pace=args.pace)
         engine = Engine(stt, llm, tts, sink, tracer, config)
-        for c, clip, vmeta in prepared:
-            engine.history.clear()
+        for i, (c, clip, vmeta) in enumerate(prepared):
+            if not args.conversation:
+                engine.history.clear()  # each clip is its own one-turn conversation
+            trace_turn_index = i if args.conversation else 0
             trace = await engine.on_turn_end(clip)
             await engine.wait_turn()
             trace.meta.update(vmeta)
             trace.meta["reference"] = c.text
+            trace.meta["conversation_turn"] = trace_turn_index
             trace.meta["reply"] = engine.history[-1]["content"] if engine.history else ""
             if getattr(llm, "last_timings", None):
                 trace.meta["llm_server_timings"] = llm.last_timings
@@ -114,12 +119,16 @@ async def run_bench(args) -> tuple[list[Path], dict]:
     refs = [t.meta["reference"] for t in traces]
     hyps = [t.meta.get("transcript", "") for t in traces]
     summary["stt_wer"] = testset.wer(refs, hyps)
-    summary["tts_rtf"] = tts.rtf
+    summary["tts_rtf"] = getattr(tts, "rtf", None)
     summary["end_of_turn_hangover_ms"] = args.hangover_ms
     summary["stages_config"] = stage_meta(args)
     summary["stages_config"]["llm"]["server_model_id"] = model_id
     summary["testset"] = {"version": ts.version, "manifest_sha256": ts.manifest_sha256, "clips": len(ts.clips)}
     summary["warmup_turns"] = args.warmup
+    summary["conversation_mode"] = bool(args.conversation)
+    summary["stages_config"]["tts"]["threads_used"] = getattr(tts, "threads", None)
+    summary["engine_config"] = {k: v for k, v in config.__dict__.items() if k != "system_prompt"}
+    summary["engine_config"]["system_prompt_sha256"] = __import__("hashlib").sha256(config.system_prompt.encode()).hexdigest()[:16]
     await llm.aclose()
     return files, summary
 

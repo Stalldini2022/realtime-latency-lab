@@ -26,6 +26,7 @@ Clock = Callable[[], int]  # returns nanoseconds
 VAD_END = "vad_end"
 STT_FINAL = "stt_final"
 LLM_FIRST_TOKEN = "llm_first_token"
+LLM_FIRST_PHRASE = "llm_first_phrase"  # chunker released the first phrase to TTS
 TTS_FIRST_AUDIO = "tts_first_audio"
 VIDEO_FIRST_FRAME = "video_first_frame"
 FIRST_OUTPUT = "first_output"
@@ -34,7 +35,7 @@ TURN_DONE = "turn_done"
 BARGE_IN_DETECTED = "barge_in_detected"
 BARGE_IN_SILENCED = "barge_in_silenced"
 
-WATERFALL = [VAD_END, STT_FINAL, LLM_FIRST_TOKEN, TTS_FIRST_AUDIO, VIDEO_FIRST_FRAME, FIRST_OUTPUT]
+WATERFALL = [VAD_END, STT_FINAL, LLM_FIRST_TOKEN, LLM_FIRST_PHRASE, TTS_FIRST_AUDIO, VIDEO_FIRST_FRAME, FIRST_OUTPUT]
 
 
 @dataclass
@@ -83,10 +84,15 @@ class TurnTrace:
 
     def stage_durations_ms(self) -> dict[str, float]:
         """Time spent *between* consecutive waterfall marks that are present.
-        e.g. ``stt`` = stt_final - vad_end, ``llm_ttft`` = llm_first_token - stt_final."""
+        e.g. ``stt`` = stt_final - vad_end, ``llm_ttft`` = llm_first_token - stt_final.
+
+        Traces recorded before ``llm_first_phrase`` existed (weekend 1) have no
+        ``first_phrase`` stage, so their ``tts_ttfa`` includes waiting for the
+        first phrase's tokens. From weekend 2 on, ``tts_ttfa`` is synthesis only."""
         names = {
             STT_FINAL: "stt",
             LLM_FIRST_TOKEN: "llm_ttft",
+            LLM_FIRST_PHRASE: "first_phrase",
             TTS_FIRST_AUDIO: "tts_ttfa",
             VIDEO_FIRST_FRAME: "video_ttff",
             FIRST_OUTPUT: "output",

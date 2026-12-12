@@ -13,6 +13,7 @@ LABELS = {
     tr.VAD_END: "end of user speech",
     tr.STT_FINAL: "STT final transcript",
     tr.LLM_FIRST_TOKEN: "LLM first token",
+    tr.LLM_FIRST_PHRASE: "first phrase ready",
     tr.TTS_FIRST_AUDIO: "TTS first audio chunk",
     tr.VIDEO_FIRST_FRAME: "first video frame",
     tr.FIRST_OUTPUT: "first output to user",
