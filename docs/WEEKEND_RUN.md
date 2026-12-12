@@ -133,8 +133,22 @@ this laptop. That's a finding to write down, not a bug to hide.
 ## 7. Talk to it (the fun part)
 
 ```powershell
+rtlab devices
 rtlab talk --config v2
 ```
+
+`rtlab devices` lists every audio device and shows which speaker and mic
+`talk` will try first (it prefers Windows WASAPI and opens each device at its
+own sample rate and channel count, resampling in software). If it picks the
+laptop speakers instead of your headset, choose devices by index or part of
+the name:
+
+```powershell
+rtlab talk --config v2 --output-device "Headset Earphone" --input-device "Headset Microphone"
+```
+
+`talk` prints which devices it opened before loading the models, so a device
+problem shows up in seconds. `rtlab record` takes `--input-device` too.
 
 Speak, pause, and it answers. Talk over it to interrupt. Each turn prints its
 waterfall. Ctrl+C quits and saves the traces to `results\live\`. Live numbers

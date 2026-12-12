@@ -185,10 +185,23 @@ def cmd_talk(args: argparse.Namespace, argv: list[str]) -> int:
     return 0
 
 
+def cmd_devices(args: argparse.Namespace, argv: list[str]) -> int:
+    import sounddevice as sd
+
+    from .audio.devices import candidates, device_table
+
+    print(device_table(sd))
+    for kind in ("output", "input"):
+        c = candidates(sd, kind)
+        if c:
+            print(f"default {kind} that `rtlab talk` tries first: [{c[0].index}] {c[0].name} ({c[0].hostapi}, {c[0].samplerate} Hz)")
+    return 0
+
+
 def cmd_record(args: argparse.Namespace, argv: list[str]) -> int:
     from .testset import record_interactive
 
-    m = record_interactive(args.prompts, args.out, args.version, only=args.only)
+    m = record_interactive(args.prompts, args.out, args.version, only=args.only, device=args.input_device)
     print(f"manifest written: {m}")
     return 0
 
@@ -238,12 +251,17 @@ def main(argv: list[str] | None = None) -> int:
     t = sub.add_parser("talk", help="live conversation: microphone + headphones")
     _add_stage_args(t)
     t.add_argument("--out", default="results/live")
+    t.add_argument("--output-device", help="index or part of the name (see `rtlab devices`)")
+    t.add_argument("--input-device", help="index or part of the name (see `rtlab devices`)")
+
+    sub.add_parser("devices", help="list audio devices and which ones `talk` would use")
 
     rec = sub.add_parser("record", help="record test clips from the microphone")
     rec.add_argument("--prompts", default="testset/prompts_v1.txt")
     rec.add_argument("--out", default="testset")
     rec.add_argument("--version", default="v1")
     rec.add_argument("--only", nargs="*", help="re-record just these clip ids")
+    rec.add_argument("--input-device", help="index or part of the name (see `rtlab devices`)")
 
     man = sub.add_parser("manifest", help="rebuild testset/manifest.json from clips/*.wav")
     man.add_argument("--prompts", default="testset/prompts_v1.txt")
@@ -252,11 +270,21 @@ def main(argv: list[str] | None = None) -> int:
 
     args = p.parse_args(argv)
     t0 = time.perf_counter()
-    rc = {"dryrun": cmd_dryrun, "report": cmd_report, "gate": cmd_gate, "bench": cmd_bench, "talk": cmd_talk,
-          "record": cmd_record, "manifest": cmd_manifest}[args.cmd](args, argv)
+    try:
+        rc = _dispatch(args, argv)
+    except Exception as e:  # noqa: BLE001
+        if type(e).__name__ == "AudioDeviceError":
+            print(f"\nAUDIO DEVICE ERROR: {e}", file=sys.stderr)
+            return 2
+        raise
     if args.cmd in ("dryrun", "bench"):
         print(f"(took {time.perf_counter() - t0:.1f} s)")
     return rc
+
+
+def _dispatch(args: argparse.Namespace, argv: list[str]) -> int:
+    return {"dryrun": cmd_dryrun, "report": cmd_report, "gate": cmd_gate, "bench": cmd_bench, "talk": cmd_talk,
+          "record": cmd_record, "manifest": cmd_manifest, "devices": cmd_devices}[args.cmd](args, argv)
 
 
 if __name__ == "__main__":

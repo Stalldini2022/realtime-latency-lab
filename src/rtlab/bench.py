@@ -126,25 +126,26 @@ async def run_bench(args) -> tuple[list[Path], dict]:
 
 async def run_live(args) -> Path:
     """Talk to the pipeline with a microphone and speakers (headphones!)."""
-    import sounddevice as sd
+    from .audio.io import MicStream, SpeakerSink
 
-    from .audio.io import SpeakerSink
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue[np.ndarray] = asyncio.Queue()
+    # Open audio devices before loading models, so a device problem fails fast.
+    sink = SpeakerSink(sample_rate=24000, device=args.output_device)
+    mic = MicStream(lambda f: loop.call_soon_threadsafe(q.put_nowait, f), frame=vadmod.FRAME, device=args.input_device)
+    for label, d in (("speaker", sink.device), ("mic", mic.device)):
+        print(f"{label}: [{d.index}] {d.name} ({d.hostapi}, {d.samplerate} Hz, {d.channels} ch)")
 
     stt, llm, tts = build_stages(args)
-    sink = SpeakerSink(sample_rate=24000)
     tracer = tr.Tracer(run_id=f"live-{args.config}-{int(time.time())}")
     engine = Engine(stt, llm, tts, sink, tracer, STAIRCASE[args.config])
     detector = vadmod.EndOfTurnDetector(vadmod.SileroScorer(), threshold=args.vad_threshold, hangover_ms=args.hangover_ms)
 
-    loop = asyncio.get_running_loop()
-    q: asyncio.Queue[np.ndarray] = asyncio.Queue()
-    stream = sd.InputStream(samplerate=16000, channels=1, dtype="float32", blocksize=vadmod.FRAME,
-                            callback=lambda d, *_: loop.call_soon_threadsafe(q.put_nowait, d[:, 0].copy()))
     preroll = int(0.3 * 16000)
     history = np.zeros(0, dtype=np.float32)  # audio since a bit before speech start
     recording = False
     print("Listening. Speak, pause to let it answer, talk over it to interrupt. Ctrl+C to quit.")
-    with stream:
+    if True:
         try:
             while True:
                 frame = await q.get()
@@ -168,6 +169,7 @@ async def run_live(args) -> Path:
             pass
         finally:
             await engine.shutdown()
+            mic.close()
             sink.close()
             await llm.aclose()
     out = Path(args.out or "results/live") / f"{tracer.run_id}.jsonl"

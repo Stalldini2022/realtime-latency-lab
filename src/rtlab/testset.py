@@ -90,12 +90,10 @@ def read_prompts(path: str | Path) -> list[tuple[str, str]]:
     return items
 
 
-def record_interactive(prompts_path: str | Path, out_folder: str | Path, version: str, only: list[str] | None = None) -> Path:
+def record_interactive(prompts_path: str | Path, out_folder: str | Path, version: str, only: list[str] | None = None, device=None) -> Path:
     """Record each prompt from the default microphone at 16 kHz mono.
     Press Enter to start, read the line, wait about one second, press Enter to stop."""
-    import sounddevice as sd
-
-    from .audio.io import write_wav
+    from .audio.io import MicStream, write_wav
 
     out_folder = Path(out_folder)
     prompts = read_prompts(prompts_path)
@@ -104,10 +102,12 @@ def record_interactive(prompts_path: str | Path, out_folder: str | Path, version
             continue
         input(f"\n[{cid}] Press Enter, then say:\n    {text}\n")
         frames: list[np.ndarray] = []
-        stream = sd.InputStream(samplerate=16000, channels=1, dtype="float32", callback=lambda d, *_: frames.append(d.copy()))
-        with stream:
+        mic = MicStream(frames.append, frame=1600, device=device)
+        try:
             input("    recording... wait ~1 s after you finish, then press Enter")
-        audio = np.concatenate(frames)[:, 0] if frames else np.zeros(0, dtype=np.float32)
+        finally:
+            mic.close()
+        audio = np.concatenate(frames) if frames else np.zeros(0, dtype=np.float32)
         write_wav(out_folder / "clips" / f"{cid}.wav", audio)
         print(f"    saved {len(audio) / 16000:.1f} s")
     return build_manifest(out_folder, version, dict(prompts))
