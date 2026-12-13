@@ -99,3 +99,48 @@ class RecordingSink:
 
     async def stop(self) -> None:
         self.stops += 1
+
+
+class BufferedSink:
+    """Pretends to be a real speaker, the way ``SpeakerSink`` behaves in live mode.
+
+    ``play`` queues audio and returns at once; a virtual clock tracks when the
+    queued audio would finish. So the engine can synthesize the next phrase
+    *while* the current one plays, exactly like live mode. (``RecordingSink``
+    with ``pace`` blocks during playback instead, which makes TTS wait for the
+    speaker and invents pauses between phrases that live mode doesn't have.)
+
+    ``playing`` is True while queued audio is still "audible"; ``stop`` cuts it.
+    ``drain`` waits until everything queued has played.
+    """
+
+    def __init__(self, clock=None, sleep=None):
+        import time
+
+        self._clock = clock or time.perf_counter
+        self._sleep = sleep or asyncio.sleep
+        self.played: list[AudioChunk] = []
+        self.stops = 0
+        self._end = 0.0  # clock time when queued audio finishes
+        self.cut_s = 0.0  # audio that was queued but never heard (barge-ins)
+
+    @property
+    def playing(self) -> bool:
+        return self._clock() < self._end
+
+    async def play(self, chunk: AudioChunk) -> None:
+        self.played.append(chunk)
+        self._end = max(self._end, self._clock()) + chunk.duration_s
+        await asyncio.sleep(0)
+
+    async def stop(self) -> None:
+        self.stops += 1
+        now = self._clock()
+        if self._end > now:
+            self.cut_s += self._end - now
+        self._end = now
+
+    async def drain(self) -> None:
+        left = self._end - self._clock()
+        if left > 0:
+            await self._sleep(left)

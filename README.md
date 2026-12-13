@@ -36,9 +36,10 @@ Kokoro-82M run on the CPU.
 ![Median time per stage](docs/img/stages.png)
 
 The laptop is still far from the 500 ms target. The biggest single stage is
-the time from the LLM's first token to the first TTS audio. The next
-milestone splits that stage and works on it: see
-[docs/WEEKEND_2.md](docs/WEEKEND_2.md).
+the time from the LLM's first token to the first TTS audio. Weekend 2 split
+that stage and worked on it ([docs/WEEKEND_2.md](docs/WEEKEND_2.md)); weekend 3
+adds quality checks, quantization and barge-in measurement
+([docs/WEEKEND_3.md](docs/WEEKEND_3.md)).
 
 Reproduce: `rtlab bench --config v2 --runs 5 --out results/latest/laptop-v2`
 (full setup in [docs/WEEKEND_RUN.md](docs/WEEKEND_RUN.md)).
@@ -171,8 +172,8 @@ Running with real models on one or two laptops is described in
 |-----------|--------|
 | 1. Measurement backbone: tracing, asyncio engine with barge-in, stats, regression gate, state-machine tests, CI | done |
 | 2. Real local pipeline and versioned test set (v0), plus v1 and v2 on the laptop | done |
-| 3. Split and shrink the biggest stage on the laptop (v2a, v2b, threads, STT size, prompt-cache preview), charts | in progress |
-| 4. Quality guardrails (LLM judge), quantization (v3), shorter spoken answers, barge-in clips | planned |
+| 3. Split and shrink the biggest stage on the laptop (v2a, v2b, threads, STT size, prompt-cache preview), charts | done |
+| 4. Quality guardrails (LLM judge), quantization (v3), shorter spoken answers, barge-in clips | code built; run steps in [docs/WEEKEND_3.md](docs/WEEKEND_3.md) |
 | 5. GPU: prefix caching and early response (v4, v5) | planned |
 | 6. Serving frameworks and concurrency (v6, v7) | planned |
 | 7. Web waterfall viewer, optional talking face | planned |

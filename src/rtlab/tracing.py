@@ -32,6 +32,7 @@ VIDEO_FIRST_FRAME = "video_first_frame"
 FIRST_OUTPUT = "first_output"
 LLM_DONE = "llm_done"
 TURN_DONE = "turn_done"
+BARGE_IN_ONSET = "barge_in_onset"  # the interrupting speech actually starts (scripted barge-in clips)
 BARGE_IN_DETECTED = "barge_in_detected"
 BARGE_IN_SILENCED = "barge_in_silenced"
 

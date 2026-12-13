@@ -229,6 +229,31 @@ for turn in ["hi", "what's the weather", "thanks"]:
     print(f"{turn!r}: {1000 * (time.perf_counter() - t0):.0f} ms")
 ```
 
+**The catch: the prefix must be identical from the very first token.**
+Weekend 2 found this the hard way. A conversation's prompt is
+`system prompt + history + new message`. Once the history is full and the
+oldest message is dropped, the start of the prompt changes, and everything
+after the system prompt has to be prefilled again: about 1,000 tokens and
+700 ms on the laptop, every turn. Dropping the oldest *half* at once ("block
+trimming", v2c) keeps the start fixed for several turns. A second catch: a
+server with several "slots" keeps several caches, and a request can land in
+the wrong one. One user, one slot (`llama-server -np 1`).
+
+```python
+def reusable(prev: list[str], cur: list[str]) -> int:
+    """How many leading messages two prompts share (only those can be reused)."""
+    n = 0
+    for a, b in zip(prev, cur):
+        if a != b:
+            break
+        n += 1
+    return n
+
+sliding = [["sys", "u1", "a1", "u2"], ["sys", "a1", "u2", "a2", "u3"]]  # oldest dropped
+block = [["sys", "u3", "a3", "u4"], ["sys", "u3", "a3", "u4", "a4", "u5"]]  # start unchanged
+print("sliding reuses", reusable(*sliding), "message(s); block reuses", reusable(*block))
+```
+
 ---
 
 ## 7. Quantization
@@ -260,6 +285,43 @@ for bits in (8, 4, 2):
     err = max(abs(a - b) for a, b in zip(weights, back))
     print(f"{bits}-bit max error {err:.4f}")
 ```
+
+---
+
+## 7b. LLM-as-judge
+
+*Milestone 4.*
+
+**What it is.** Asking a stronger model to grade answers, because nobody has
+time to read hundreds of replies after every change. Two styles:
+
+- **Single score:** "rate this answer 1 to 10". Easy to average, but scores
+  drift between judges, and small differences drown in noise.
+- **Pairwise:** "which of these two answers is better?". Better for the
+  question we actually ask ("did this change make answers worse?"). Judges
+  tend to prefer whichever answer comes *first*, so ask twice with the order
+  swapped and only count a win if both orders agree.
+
+**How to read a pairwise result.** Count wins for A, wins for B, ties. A **sign
+test** asks: if A and B were equally good, how often would a coin give a
+split this uneven? Below 5% (p < 0.05) counts as a real difference. With 40
+prompts, only fairly big differences are detectable. "No clear difference"
+means "not worse by much", not "identical".
+
+```python
+from math import comb
+
+def sign_test_p(a_wins: int, b_wins: int) -> float:
+    n, k = a_wins + b_wins, min(a_wins, b_wins)
+    return min(1.0, 2 * sum(comb(n, i) for i in range(k + 1)) / 2 ** n)
+
+for a, b in [(6, 4), (12, 3), (20, 5)]:
+    print(f"A {a} vs B {b}: p = {sign_test_p(a, b):.3f}")
+```
+
+**The caveat.** A judge is a model with its own biases (length, style, its
+own family's phrasing). Read the lowest-scored answers yourself, and keep the
+judge model fixed across a comparison.
 
 ---
 

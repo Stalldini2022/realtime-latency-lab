@@ -1,0 +1,9 @@
+# Barge-in clips v1: short interruptions, recorded like the main test set.
+# Leave about a second of quiet before you start talking: the bench measures
+# from the moment your speech begins.
+b01 | Wait, stop.
+b02 | Hold on a second.
+b03 | Sorry, actually, never mind.
+b04 | Okay, got it, thanks.
+b05 | No, I meant something else.
+b06 | Can you say that again?

@@ -18,7 +18,9 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from dataclasses import dataclass, field
+from typing import Literal
 
 from .. import tracing as tr
 from ..chunking import Policy, phrases
@@ -44,9 +46,16 @@ class EngineConfig:
     stream_tts: bool = True  # play each TTS chunk as it arrives vs. after the whole phrase
     min_phrase_chars: int = 12
     max_first_words: int | None = None  # v2b: cap the first phrase's length
+    max_second_words: int | None = None  # v2d: cap the second phrase too (no pause after a short first phrase)
     speakable: bool = False  # v2a: strip markdown/emoji before TTS
     system_prompt: str = "You are a helpful voice assistant. Answer briefly and conversationally."
     max_history_turns: int = 8
+    # How old turns leave the history once it is full (only matters in long conversations):
+    #   "sliding": drop the oldest message every turn. The start of the prompt changes
+    #              every turn, so llama-server's prompt cache misses every turn (weekend 2).
+    #   "block":   when full, drop the oldest half at once. The start of the prompt then
+    #              stays the same for several turns, so the cache keeps hitting.
+    history_trim: Literal["sliding", "block"] = "sliding"
     label: str = "custom"
 
 
@@ -55,6 +64,10 @@ class _TurnState:
     trace: tr.TurnTrace
     spoken_phrases: list[str] = field(default_factory=list)
     reply_text: str = ""
+    # Virtual playback clock: when the audio handed to the sink so far will have
+    # finished playing (perf_counter_ns), and the silent gaps found before each phrase.
+    audio_end_ns: int | None = None
+    gaps_ms: list[float] = field(default_factory=list)
 
 
 class Engine:
@@ -90,6 +103,10 @@ class Engine:
         """VAD says the user started talking."""
         if self.state in (State.THINKING, State.SPEAKING):
             await self._barge_in()
+        elif getattr(self.sink, "playing", False) and self._turn is not None:
+            # Generation already finished but buffered audio is still playing:
+            # still an interruption from the user's point of view.
+            await self._cut_playback(self._turn)
         self._set(State.USER_SPEAKING)
 
     async def on_turn_end(self, clip: AudioClip, vad_end_ns: int | None = None) -> tr.TurnTrace:
@@ -148,11 +165,25 @@ class Engine:
             self._remember("assistant", heard + " [interrupted]")
         self._set(State.INTERRUPTED)
 
+    async def _cut_playback(self, turn: _TurnState) -> None:
+        turn.trace.mark(tr.BARGE_IN_DETECTED)
+        await self.sink.stop()
+        turn.trace.mark(tr.BARGE_IN_SILENCED)
+        turn.trace.meta["cut_during_playback"] = True
+
     # --------------------------------------------------------------- pipeline
     def _remember(self, role: str, content: str) -> None:
         self.history.append({"role": role, "content": content})
         keep = self.config.max_history_turns * 2
-        if len(self.history) > keep:
+        if len(self.history) <= keep:
+            return
+        if self.config.history_trim == "block":
+            # Keep about half, and start on a user message so the prompt reads naturally.
+            h = self.history[-(keep // 2 + 1):]
+            while h and h[0]["role"] != "user":
+                h = h[1:]
+            self.history = h
+        else:
             self.history = self.history[-keep:]
 
     async def _run_turn(self, clip: AudioClip, turn: _TurnState) -> None:
@@ -164,6 +195,7 @@ class Engine:
             trace.meta["transcript"] = text
             self._remember("user", text)
             messages = [{"role": "system", "content": self.config.system_prompt}, *self.history]
+            trace.meta["prompt_messages"] = len(messages)
 
             # Producer: LLM tokens -> phrases -> queue. Runs ahead of TTS so the
             # model keeps generating while earlier phrases are being spoken.
@@ -176,10 +208,11 @@ class Engine:
                     break
                 if isinstance(item, BaseException):
                     raise item
-                await self._speak(item, trace)
+                await self._speak(item, turn)
                 turn.spoken_phrases.append(item)
 
             await producer
+            trace.meta["playback_gaps_ms"] = [round(g, 1) for g in turn.gaps_ms]
             trace.mark(tr.TURN_DONE)
             self._remember("assistant", turn.reply_text.strip())
             self._set(State.LISTENING)
@@ -207,7 +240,8 @@ class Engine:
             trace.mark(tr.LLM_DONE)
 
         try:
-            async for phrase in phrases(tokens(), self.config.chunk_policy, self.config.min_phrase_chars, self.config.max_first_words):
+            async for phrase in phrases(tokens(), self.config.chunk_policy, self.config.min_phrase_chars, self.config.max_first_words,
+                                        self.config.max_second_words):
                 if self.config.speakable:
                     phrase = speakable(phrase)
                     if not phrase:
@@ -220,20 +254,33 @@ class Engine:
         except Exception as e:  # noqa: BLE001 - forwarded to the consumer
             await queue.put(e)
 
-    async def _speak(self, phrase: str, trace: tr.TurnTrace) -> None:
+    async def _speak(self, phrase: str, turn: _TurnState) -> None:
+        trace = turn.trace
+        first_chunk = True
         if self.config.stream_tts:
             async for chunk in self.tts.stream(phrase):
                 trace.mark(tr.TTS_FIRST_AUDIO)
-                await self._emit(chunk, trace)
+                await self._emit(chunk, turn, first_chunk)
+                first_chunk = False
         else:
             chunks: list[AudioChunk] = []
             async for chunk in self.tts.stream(phrase):
                 trace.mark(tr.TTS_FIRST_AUDIO)
                 chunks.append(chunk)
             for chunk in chunks:
-                await self._emit(chunk, trace)
+                await self._emit(chunk, turn, first_chunk)
+                first_chunk = False
 
-    async def _emit(self, chunk: AudioChunk, trace: tr.TurnTrace) -> None:
+    async def _emit(self, chunk: AudioChunk, turn: _TurnState, phrase_start: bool = False) -> None:
+        trace = turn.trace
+        # Playback clock: a speaker plays audio back to back. If this chunk arrives
+        # after the previous audio has already finished, the listener hears silence.
+        # Only gaps *between phrases* count (the wait before the first phrase is TTFO).
+        now = time.perf_counter_ns()
+        if turn.audio_end_ns is not None and phrase_start:
+            turn.gaps_ms.append(max(0, now - turn.audio_end_ns) / 1e6)
+        start = now if turn.audio_end_ns is None else max(now, turn.audio_end_ns)
+        turn.audio_end_ns = start + int(chunk.duration_s * 1e9)
         # Mark *before* handing the chunk over: the moment playback starts is
         # what the user perceives, not when the sink finishes with it.
         if trace.mark(tr.FIRST_OUTPUT):

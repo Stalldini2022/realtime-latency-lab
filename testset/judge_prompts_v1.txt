@@ -1,0 +1,50 @@
+# Judge prompt set v1: fixed text prompts for quality checks (milestone 4).
+# Format: id | prompt | optional reference answer (helps the judge check facts).
+# Changing any line means bumping the version (judge_prompts_v2.txt), because
+# results record this file's SHA-256.
+#
+# j01-j20: the same everyday turns as the audio test set (testset/prompts_v1.txt).
+j01 | Hey, what's a good way to start my morning?
+j02 | Can you tell me a fun fact about octopuses?
+j03 | How long should I boil an egg if I want it soft? | About 6 to 7 minutes in boiling water for a soft, jammy yolk (4 to 5 minutes for a runny one).
+j04 | What's the difference between weather and climate? | Weather is short-term conditions (hours to days); climate is the average pattern over many years (usually 30+) in a region.
+j05 | I'm feeling a little stressed today. Any quick tips?
+j06 | Give me a name idea for a small gray cat.
+j07 | How do you say thank you in Spanish? | Gracias.
+j08 | What's a simple dinner I can make in twenty minutes?
+j09 | Can you explain what a budget is in one sentence? | A plan for how much money you expect to earn and how you will spend or save it over a period of time.
+j10 | Recommend a board game for four people.
+j11 | Why is the sky blue? | Sunlight is scattered by air molecules, and shorter blue wavelengths scatter much more than red (Rayleigh scattering), so blue light reaches our eyes from all directions.
+j12 | What should I pack for a weekend camping trip?
+j13 | Tell me a short joke.
+j14 | How many minutes are in a day? | 1,440.
+j15 | What's a good stretch for a sore back?
+j16 | Help me think of a birthday gift for my brother.
+j17 | What does a project manager actually do? | Plans a project's scope, schedule and budget, coordinates the people doing the work, tracks progress and risks, and keeps stakeholders informed until it is delivered.
+j18 | Is it better to walk or run for exercise?
+j19 | Summarize the plot of a fairy tale you like.
+j20 | Okay, thanks, that's all for now.
+#
+# j21-j40: questions with checkable answers. Smaller quantizations lose
+# accuracy first on facts, arithmetic and multi-step reasoning, so these are
+# where Q4 vs F16 differences should show up.
+j21 | What's 17 times 23? | 391.
+j22 | If I leave at 2:45 and the drive takes an hour and forty minutes, when do I arrive? | 4:25.
+j23 | What's the capital of Australia? | Canberra.
+j24 | How many legs does a spider have? | Eight.
+j25 | Which planet is closest to the sun? | Mercury.
+j26 | What's fifteen percent of eighty dollars? | Twelve dollars.
+j27 | Who wrote Pride and Prejudice? | Jane Austen.
+j28 | At what temperature does water boil at sea level, in Fahrenheit? | 212 degrees Fahrenheit (100 Celsius).
+j29 | I have three apples, eat one, then buy five more. How many do I have? | Seven.
+j30 | What's the chemical symbol for gold? | Au.
+j31 | How many days are in a leap year? | 366.
+j32 | Is a tomato a fruit or a vegetable? | Botanically a fruit (it develops from the flower and contains seeds); in cooking it is usually treated as a vegetable.
+j33 | What's the square root of 144? | 12.
+j34 | Which is bigger, a kilometer or a mile? | A mile (about 1.61 kilometers).
+j35 | If a train goes 60 miles an hour, how far does it go in 45 minutes? | 45 miles.
+j36 | What language is mostly spoken in Brazil? | Portuguese.
+j37 | Can you explain in detail how a refrigerator keeps food cold? | A refrigerant is compressed (getting hot), releases heat through coils at the back, expands through a valve (getting cold), and absorbs heat from inside the fridge in the evaporator coils; the cycle repeats. The user asked for detail, so a fuller answer is appropriate.
+j38 | What year did humans first land on the moon? | 1969 (Apollo 11).
+j39 | My meeting is at 10 in New York. What time is that in Los Angeles? | 7 o'clock (Los Angeles is three hours behind New York).
+j40 | Spell the word necessary for me. | N-E-C-E-S-S-A-R-Y.
