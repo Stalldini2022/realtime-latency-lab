@@ -1,0 +1,159 @@
+{
+  "runs": 5,
+  "turns": 100,
+  "cancelled_turns": 0,
+  "ttfo_ms": {
+    "n": 100,
+    "p50": 955.1087,
+    "p95": 1321.96117,
+    "p99": 1385.005934,
+    "mean": 991.9047479999999,
+    "stdev": 165.0239849500834
+  },
+  "ttfo_p95_ci95_ms": [
+    1184.39258,
+    1375.61541
+  ],
+  "stages_ms": {
+    "stt": {
+      "n": 100,
+      "p50": 321.11865,
+      "p95": 413.929015,
+      "p99": 443.863899,
+      "mean": 341.89211,
+      "stdev": 45.13619257690322
+    },
+    "llm_ttft": {
+      "n": 100,
+      "p50": 61.5675,
+      "p95": 72.19223999999998,
+      "p99": 84.99000300000014,
+      "mean": 62.880499,
+      "stdev": 7.458164872537921
+    },
+    "first_phrase": {
+      "n": 100,
+      "p50": 83.4942,
+      "p95": 145.58501999999993,
+      "p99": 178.339105,
+      "mean": 87.52732,
+      "stdev": 30.79525777570175
+    },
+    "tts_ttfa": {
+      "n": 100,
+      "p50": 488.5215,
+      "p95": 701.4347749999998,
+      "p99": 860.379512,
+      "mean": 499.6019,
+      "stdev": 126.46745608820005
+    },
+    "output": {
+      "n": 100,
+      "p50": 0.0028,
+      "p95": 0.0044,
+      "p99": 0.0049090000000000045,
+      "mean": 0.0029189999999999997,
+      "stdev": 0.0007374122101489558
+    }
+  },
+  "interrupt_reaction_ms": null,
+  "per_run": {
+    "v2b-r00": {
+      "turns": 20,
+      "ttfo_p50_ms": 902.429,
+      "ttfo_p95_ms": 1009.235935
+    },
+    "v2b-r01": {
+      "turns": 20,
+      "ttfo_p50_ms": 907.7859000000001,
+      "ttfo_p95_ms": 1062.293005
+    },
+    "v2b-r02": {
+      "turns": 20,
+      "ttfo_p50_ms": 898.7763,
+      "ttfo_p95_ms": 1110.97962
+    },
+    "v2b-r03": {
+      "turns": 20,
+      "ttfo_p50_ms": 1125.5623,
+      "ttfo_p95_ms": 1330.776465
+    },
+    "v2b-r04": {
+      "turns": 20,
+      "ttfo_p50_ms": 1141.78825,
+      "ttfo_p95_ms": 1336.574305
+    }
+  },
+  "ttfo_p95_across_runs_ms": {
+    "median": 1110.97962,
+    "stdev": 153.72487880066623,
+    "min": 1009.235935,
+    "max": 1336.574305
+  },
+  "stt_wer": 0.03614457831325301,
+  "tts_rtf": 0.17084295984112802,
+  "end_of_turn_hangover_ms": 400,
+  "stages_config": {
+    "stt": {
+      "engine": "faster-whisper",
+      "model": "base.en",
+      "device": "cpu",
+      "compute_type": "int8",
+      "cpu_threads": 4
+    },
+    "llm": {
+      "engine": "llama-server",
+      "url": "http://127.0.0.1:8080",
+      "max_tokens": 150,
+      "temperature": 0.0,
+      "cache_prompt": false,
+      "model_label": "Qwen3-4B-Instruct-2507-Q4_K_M",
+      "server_model_id": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"
+    },
+    "tts": {
+      "engine": "kokoro",
+      "voice": "af_heart",
+      "espeak_fallback": false,
+      "threads_requested": 4,
+      "threads_used": 4
+    },
+    "vad": {
+      "engine": "silero-vad",
+      "threshold": 0.5,
+      "hangover_ms": 400
+    },
+    "env": {},
+    "machine": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+      "label": "laptop"
+    }
+  },
+  "testset": {
+    "version": "v1",
+    "manifest_sha256": "210deaa750928cc272df16d77f5b59394e06b38f8ee3ef502a7980caad74357b",
+    "clips": 20
+  },
+  "warmup_turns": 2,
+  "conversation_mode": false,
+  "engine_config": {
+    "chunk_policy": "clause",
+    "stream_tts": true,
+    "min_phrase_chars": 12,
+    "max_first_words": 6,
+    "speakable": true,
+    "max_history_turns": 8,
+    "label": "v2b",
+    "system_prompt_sha256": "89b574402ad751c7"
+  },
+  "meta": {
+    "command": "rtlab bench --config v2b --runs 5 --tts-threads 4 --stt-threads 4 --out results\\scratch\\threads-split",
+    "git_commit": "68d304c",
+    "rtlab_version": "0.1.0",
+    "timestamp_utc": "2026-12-12T21:41:55+00:00",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "synthetic": false,
+    "config": "v2b"
+  }
+}

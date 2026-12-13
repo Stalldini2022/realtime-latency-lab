@@ -1,0 +1,161 @@
+{
+  "runs": 5,
+  "turns": 100,
+  "cancelled_turns": 0,
+  "ttfo_ms": {
+    "n": 100,
+    "p50": 1545.3604500000001,
+    "p95": 1818.83726,
+    "p99": 2038.040991,
+    "mean": 1484.30336,
+    "stdev": 280.5889658247156
+  },
+  "ttfo_p95_ci95_ms": [
+    1777.1099723749999,
+    1870.2233699999997
+  ],
+  "stages_ms": {
+    "stt": {
+      "n": 100,
+      "p50": 194.25515000000001,
+      "p95": 243.48537,
+      "p99": 258.23319500000014,
+      "mean": 201.04959200000002,
+      "stdev": 20.456779942500603
+    },
+    "llm_ttft": {
+      "n": 100,
+      "p50": 729.5181,
+      "p95": 910.116765,
+      "p99": 918.6667060000002,
+      "mean": 620.654668,
+      "stdev": 270.27196571168975
+    },
+    "first_phrase": {
+      "n": 100,
+      "p50": 94.26805,
+      "p95": 180.12186999999997,
+      "p99": 196.376932,
+      "mean": 94.847405,
+      "stdev": 40.76728922545865
+    },
+    "tts_ttfa": {
+      "n": 100,
+      "p50": 538.9349,
+      "p95": 748.7972449999999,
+      "p99": 842.393059,
+      "mean": 567.7492070000001,
+      "stdev": 100.69074248427808
+    },
+    "output": {
+      "n": 100,
+      "p50": 0.0025,
+      "p95": 0.0033,
+      "p99": 0.0038030000000000017,
+      "mean": 0.0024879999999999998,
+      "stdev": 0.00048079899830144905
+    }
+  },
+  "interrupt_reaction_ms": null,
+  "per_run": {
+    "v2b-r00": {
+      "turns": 20,
+      "ttfo_p50_ms": 1380.5657999999999,
+      "ttfo_p95_ms": 1651.94427
+    },
+    "v2b-r01": {
+      "turns": 20,
+      "ttfo_p50_ms": 1422.0082,
+      "ttfo_p95_ms": 1673.40757
+    },
+    "v2b-r02": {
+      "turns": 20,
+      "ttfo_p50_ms": 1594.89625,
+      "ttfo_p95_ms": 1819.182755
+    },
+    "v2b-r03": {
+      "turns": 20,
+      "ttfo_p50_ms": 1566.57485,
+      "ttfo_p95_ms": 1814.97061
+    },
+    "v2b-r04": {
+      "turns": 20,
+      "ttfo_p50_ms": 1641.71085,
+      "ttfo_p95_ms": 1870.8253250000002
+    }
+  },
+  "ttfo_p95_across_runs_ms": {
+    "median": 1814.97061,
+    "stdev": 97.20715074473614,
+    "min": 1651.94427,
+    "max": 1870.8253250000002
+  },
+  "stt_wer": 0.018072289156626505,
+  "tts_rtf": 0.2023009989920942,
+  "end_of_turn_hangover_ms": 400,
+  "stages_config": {
+    "stt": {
+      "engine": "faster-whisper",
+      "model": "tiny.en",
+      "device": "cpu",
+      "compute_type": "int8",
+      "cpu_threads": 4
+    },
+    "llm": {
+      "engine": "llama-server",
+      "url": "http://127.0.0.1:8080",
+      "max_tokens": 150,
+      "temperature": 0.0,
+      "cache_prompt": false,
+      "model_label": "Qwen3-4B-Instruct-2507-Q4_K_M",
+      "server_model_id": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"
+    },
+    "tts": {
+      "engine": "kokoro",
+      "voice": "af_heart",
+      "espeak_fallback": false,
+      "threads_requested": 4,
+      "threads_used": 4
+    },
+    "vad": {
+      "engine": "silero-vad",
+      "threshold": 0.5,
+      "hangover_ms": 400
+    },
+    "env": {
+      "OMP_WAIT_POLICY": "PASSIVE"
+    },
+    "machine": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+      "label": "laptop"
+    }
+  },
+  "testset": {
+    "version": "v1",
+    "manifest_sha256": "210deaa750928cc272df16d77f5b59394e06b38f8ee3ef502a7980caad74357b",
+    "clips": 20
+  },
+  "warmup_turns": 2,
+  "conversation_mode": true,
+  "engine_config": {
+    "chunk_policy": "clause",
+    "stream_tts": true,
+    "min_phrase_chars": 12,
+    "max_first_words": 6,
+    "speakable": true,
+    "max_history_turns": 8,
+    "label": "v2b",
+    "system_prompt_sha256": "89b574402ad751c7"
+  },
+  "meta": {
+    "command": "rtlab bench --config v2b --runs 5 --tts-threads 4 --stt-threads 4 --stt-model tiny.en --conversation --out results\\scratch\\conv-nocache",
+    "git_commit": "68d304c",
+    "rtlab_version": "0.1.0",
+    "timestamp_utc": "2026-12-13T02:30:53+00:00",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "synthetic": false,
+    "config": "v2b"
+  }
+}

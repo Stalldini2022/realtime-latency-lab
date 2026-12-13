@@ -4,93 +4,102 @@
   "cancelled_turns": 0,
   "ttfo_ms": {
     "n": 100,
-    "p50": 2267.60155,
-    "p95": 4391.52125,
-    "p99": 5401.334944000001,
-    "mean": 2475.939284,
-    "stdev": 951.4538760137551
+    "p50": 1587.9944,
+    "p95": 3054.6378099999997,
+    "p99": 3410.305141000001,
+    "mean": 1840.7522649999999,
+    "stdev": 666.2236454610754
   },
   "ttfo_p95_ci95_ms": [
-    3528.8482699999995,
-    5335.6625349999995
+    2921.8186699999997,
+    3368.5712049999997
   ],
   "stages_ms": {
     "stt": {
       "n": 100,
-      "p50": 601.70315,
-      "p95": 815.0573549999999,
-      "p99": 886.8877070000004,
-      "mean": 599.079204,
-      "stdev": 135.58106962811223
+      "p50": 343.01675,
+      "p95": 407.16526500000003,
+      "p99": 442.35819600000013,
+      "mean": 343.11971700000004,
+      "stdev": 40.925724659182315
     },
     "llm_ttft": {
       "n": 100,
-      "p50": 107.4836,
-      "p95": 154.64683,
-      "p99": 205.23303300000003,
-      "mean": 112.96851099999999,
-      "stdev": 21.70651693416777
+      "p50": 62.66435,
+      "p95": 72.82677999999999,
+      "p99": 95.41912300000001,
+      "mean": 64.045508,
+      "stdev": 6.574222144573302
+    },
+    "first_phrase": {
+      "n": 100,
+      "p50": 111.63475,
+      "p95": 273.84785,
+      "p99": 311.4798370000001,
+      "mean": 143.380819,
+      "stdev": 76.2537354755072
     },
     "tts_ttfa": {
       "n": 100,
-      "p50": 1420.21575,
-      "p95": 3585.00044,
-      "p99": 4596.170397000001,
-      "mean": 1763.8884030000002,
-      "stdev": 913.4331948121339
+      "p50": 1051.45595,
+      "p95": 2409.1325899999997,
+      "p99": 2769.426682000001,
+      "mean": 1290.203532,
+      "stdev": 594.6657734971512
     },
     "output": {
       "n": 100,
-      "p50": 0.00315,
-      "p95": 0.004605,
-      "p99": 0.005222000000000011,
-      "mean": 0.003166,
-      "stdev": 0.000883544285845653
+      "p50": 0.0026,
+      "p95": 0.003909999999999999,
+      "p99": 0.00522000000000001,
+      "mean": 0.0026889999999999996,
+      "stdev": 0.0007531610154220112
     }
   },
   "interrupt_reaction_ms": null,
   "per_run": {
     "v2-r00": {
       "turns": 20,
-      "ttfo_p50_ms": 2358.3206,
-      "ttfo_p95_ms": 3834.0425350000005
+      "ttfo_p50_ms": 1516.19145,
+      "ttfo_p95_ms": 2749.5070600000004
     },
     "v2-r01": {
       "turns": 20,
-      "ttfo_p50_ms": 2671.50415,
-      "ttfo_p95_ms": 5347.253255
+      "ttfo_p50_ms": 1484.74015,
+      "ttfo_p95_ms": 2822.892255
     },
     "v2-r02": {
       "turns": 20,
-      "ttfo_p50_ms": 2528.4632,
-      "ttfo_p95_ms": 5226.385935
+      "ttfo_p50_ms": 1540.1766499999999,
+      "ttfo_p95_ms": 2941.2319350000002
     },
     "v2-r03": {
       "turns": 20,
-      "ttfo_p50_ms": 1829.02115,
-      "ttfo_p95_ms": 3153.1931400000003
+      "ttfo_p50_ms": 1708.81385,
+      "ttfo_p95_ms": 3194.9338150000003
     },
     "v2-r04": {
       "turns": 20,
-      "ttfo_p50_ms": 1812.4861500000002,
-      "ttfo_p95_ms": 3131.4057100000005
+      "ttfo_p50_ms": 1680.8886,
+      "ttfo_p95_ms": 3080.7563500000006
     }
   },
   "ttfo_p95_across_runs_ms": {
-    "median": 3834.0425350000005,
-    "stdev": 1086.5476398578137,
-    "min": 3131.4057100000005,
-    "max": 5347.253255
+    "median": 2941.2319350000002,
+    "stdev": 182.49057431339378,
+    "min": 2749.5070600000004,
+    "max": 3194.9338150000003
   },
   "stt_wer": 0.03614457831325301,
-  "tts_rtf": 0.4823340687108211,
+  "tts_rtf": 0.37400577318628087,
   "end_of_turn_hangover_ms": 400,
   "stages_config": {
     "stt": {
       "engine": "faster-whisper",
       "model": "base.en",
       "device": "cpu",
-      "compute_type": "int8"
+      "compute_type": "int8",
+      "cpu_threads": 0
     },
     "llm": {
       "engine": "llama-server",
@@ -104,13 +113,16 @@
     "tts": {
       "engine": "kokoro",
       "voice": "af_heart",
-      "espeak_fallback": false
+      "espeak_fallback": false,
+      "threads_requested": 0,
+      "threads_used": 1
     },
     "vad": {
       "engine": "silero-vad",
       "threshold": 0.5,
       "hangover_ms": 400
     },
+    "env": {},
     "machine": {
       "platform": "Windows-11-10.0.26300-SP0",
       "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
@@ -123,11 +135,22 @@
     "clips": 20
   },
   "warmup_turns": 2,
+  "conversation_mode": false,
+  "engine_config": {
+    "chunk_policy": "clause",
+    "stream_tts": true,
+    "min_phrase_chars": 12,
+    "max_first_words": null,
+    "speakable": false,
+    "max_history_turns": 8,
+    "label": "v2",
+    "system_prompt_sha256": "89b574402ad751c7"
+  },
   "meta": {
     "command": "rtlab bench --config v2 --runs 5 --out results\\latest\\laptop-v2",
-    "git_commit": "af517ad",
+    "git_commit": "68d304c",
     "rtlab_version": "0.1.0",
-    "timestamp_utc": "2026-12-12T04:21:16+00:00",
+    "timestamp_utc": "2026-12-12T07:40:35+00:00",
     "platform": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10",
     "synthetic": false,

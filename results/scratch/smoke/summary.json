@@ -1,0 +1,116 @@
+{
+  "runs": 1,
+  "turns": 20,
+  "cancelled_turns": 0,
+  "ttfo_ms": {
+    "n": 20,
+    "p50": 11585.969000000001,
+    "p95": 17655.327305,
+    "p99": 18945.450180999997,
+    "mean": 10894.68298,
+    "stdev": 5939.080801217586
+  },
+  "ttfo_p95_ci95_ms": [
+    15319.449645,
+    19267.9809
+  ],
+  "stages_ms": {
+    "stt": {
+      "n": 20,
+      "p50": 365.70655,
+      "p95": 419.735855,
+      "p99": 424.55813099999995,
+      "mean": 369.43214,
+      "stdev": 23.360748782190853
+    },
+    "llm_ttft": {
+      "n": 20,
+      "p50": 138.81395,
+      "p95": 173.0252700000003,
+      "p99": 495.77097399999946,
+      "mean": 160.20355999999998,
+      "stdev": 98.17694687394206
+    },
+    "tts_ttfa": {
+      "n": 20,
+      "p50": 10882.71795,
+      "p95": 17162.375320000003,
+      "p99": 18448.421784,
+      "mean": 10363.136875,
+      "stdev": 5937.538308178185
+    },
+    "output": {
+      "n": 20,
+      "p50": 1.8712,
+      "p95": 3.1286400000000003,
+      "p99": 3.3633279999999997,
+      "mean": 1.9104050000000001,
+      "stdev": 0.9977394124904769
+    }
+  },
+  "interrupt_reaction_ms": null,
+  "per_run": {
+    "v0-r00": {
+      "turns": 20,
+      "ttfo_p50_ms": 11585.969000000001,
+      "ttfo_p95_ms": 17655.327305
+    }
+  },
+  "ttfo_p95_across_runs_ms": {
+    "median": 17655.327305,
+    "stdev": null,
+    "min": 17655.327305,
+    "max": 17655.327305
+  },
+  "stt_wer": 0.03614457831325301,
+  "tts_rtf": 0.3671914597766233,
+  "end_of_turn_hangover_ms": 400,
+  "stages_config": {
+    "stt": {
+      "engine": "faster-whisper",
+      "model": "base.en",
+      "device": "cpu",
+      "compute_type": "int8"
+    },
+    "llm": {
+      "engine": "llama-server",
+      "url": "http://127.0.0.1:8080",
+      "max_tokens": 150,
+      "temperature": 0.0,
+      "cache_prompt": false,
+      "model_label": "Qwen3-4B-Instruct-2507-Q4_K_M",
+      "server_model_id": "lmstudio-community/Qwen3-4B-Instruct-2507-GGUF:Q4_K_M"
+    },
+    "tts": {
+      "engine": "kokoro",
+      "voice": "af_heart",
+      "espeak_fallback": false
+    },
+    "vad": {
+      "engine": "silero-vad",
+      "threshold": 0.5,
+      "hangover_ms": 400
+    },
+    "machine": {
+      "platform": "Windows-11-10.0.26300-SP0",
+      "processor": "AMD64 Family 26 Model 112 Stepping 0, AuthenticAMD",
+      "label": "laptop"
+    }
+  },
+  "testset": {
+    "version": "v1",
+    "manifest_sha256": "210deaa750928cc272df16d77f5b59394e06b38f8ee3ef502a7980caad74357b",
+    "clips": 20
+  },
+  "warmup_turns": 1,
+  "meta": {
+    "command": "rtlab bench --config v0 --runs 1 --warmup 1 --pace 0 --out results\\scratch\\smoke",
+    "git_commit": "af517ad",
+    "rtlab_version": "0.1.0",
+    "timestamp_utc": "2026-12-12T14:42:16+00:00",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "synthetic": false,
+    "config": "v0"
+  }
+}
